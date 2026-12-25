@@ -1,0 +1,32 @@
+# termux-tools
+
+ابزارهای کوچک برای راحت‌تر کردن کارها در Termux. هر ابزار در پوشهٔ خودش است.
+
+| ابزار | مخفف | کار |
+|---|---|---|
+| [stt](stt/) | `stt` | آماده‌سازی فایل صوتی/ویدئویی برای مدل‌های STT |
+
+## نصب
+
+```sh
+pkg install git zsh python ffmpeg
+git clone https://github.com/a-zangooei/termux-tools ~/termux-tools
+bash ~/termux-tools/install.sh
+source ~/.zshrc
+```
+
+اگر مخزن خصوصی است، قبل از `clone` باید دسترسی GitHub را تنظیم کنید.
+برای به‌روزرسانی: `git -C ~/termux-tools pull` و سپس `source ~/.zshrc`.
+
+## افزودن ابزار جدید
+
+1. یک پوشه بسازید، مثلاً `mytool/`، و اسکریپت و `README.md` را داخلش بگذارید.
+2. فایل `mytool/alias.zsh` را با این محتوا بسازید:
+
+   ```zsh
+   alias mt="python ${(q)0:A:h}/mytool.py"
+   ```
+
+3. یک ردیف به جدول بالا اضافه کنید.
+
+`install.sh` را دوباره اجرا نکنید؛ `source ~/.zshrc` کافی است.
