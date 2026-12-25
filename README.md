@@ -5,11 +5,12 @@
 | ابزار | مخفف | کار |
 |---|---|---|
 | [stt](stt/) | `stt` | آماده‌سازی فایل صوتی/ویدئویی برای مدل‌های STT |
+| [md2word](md2word/) | `md2w` | تبدیل Markdown به Word با استایل‌های قالب |
 
 ## نصب
 
 ```sh
-pkg install git zsh python ffmpeg
+pkg install git zsh python ffmpeg pandoc
 git clone https://github.com/a-zangooei/termux-tools ~/termux-tools
 bash ~/termux-tools/install.sh
 source ~/.zshrc
