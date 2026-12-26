@@ -1,0 +1,9 @@
+#compdef dotx
+
+_arguments -s -S \
+  '(- *)'{-h,--help}'[show help]' \
+  '(-o --output)'{-o,--output}'[folder for reports]:directory:_files -/' \
+  '(-f --format)'{-f,--format}'[files to write]:format:(md json both)' \
+  '(-c --copy -p --print)'{-c,--copy}'[copy report to clipboard]:report:(md json)' \
+  '(-c --copy -p --print)'{-p,--print}'[only print report]:report:(md json)' \
+  '*:template:_files -g "*.(dotx|docx|dotm)(-.)"'

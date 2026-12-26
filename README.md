@@ -20,15 +20,27 @@ source ~/.zshrc
 اگر مخزن خصوصی است، قبل از `clone` باید دسترسی GitHub را تنظیم کنید.
 برای به‌روزرسانی: `git -C ~/termux-tools pull` و سپس `source ~/.zshrc`.
 
+## تکمیل با Tab
+
+بعد از نام ابزار `-` بزنید و Tab کنید تا flagها پیشنهاد شوند؛ مقدارها (مثل فرمت‌ها) و فایل‌ها هم تکمیل می‌شوند.
+
 ## افزودن ابزار جدید
 
 1. یک پوشه بسازید، مثلاً `mytool/`، و اسکریپت و `README.md` را داخلش بگذارید.
-2. فایل `mytool/alias.zsh` را با این محتوا بسازید:
+2. فایل `mytool/alias.zsh` (تابع به‌جای alias، تا تکمیل Tab کار کند):
 
    ```zsh
-   alias mt="python ${(q)0:A:h}/mytool.py"
+   unalias mt 2>/dev/null
+   functions[mt]="python ${(q)0:A:h}/mytool.py \"\$@\""
    ```
 
-3. یک ردیف به جدول بالا اضافه کنید.
+3. فایل تکمیل `mytool/_mt`:
+
+   ```zsh
+   #compdef mt
+   _arguments '--flag[توضیح]' '*:file:_files'
+   ```
+
+4. یک ردیف به جدول بالا و یک مورد به `tests/test_completions.py` اضافه کنید.
 
 `install.sh` را دوباره اجرا نکنید؛ `source ~/.zshrc` کافی است.

@@ -1,6 +1,6 @@
 """Likely problems and a readiness checklist, mainly for Persian templates."""
 
-HIGH, MEDIUM, LOW = "بالا", "متوسط", "کم"
+HIGH, MEDIUM, LOW = "High", "Medium", "Low"
 
 
 def _headings(report):
@@ -25,18 +25,18 @@ def issues(report):
     partial = [f for f in report["embedded_fonts"] if f["missing_persian"]]
     if partial:
         detail = "؛ ".join(
-            f"{f['font']} {f['variant']}: {' '.join(c for c in f['missing_persian'] if c.strip()) or 'نیم‌فاصله'}"
+            f"{f['font']} {f['variant']}: {' '.join(c for c in f['missing_persian'] if c.strip()) or 'ZWNJ'}"
             for f in partial)
-        add(HIGH, f"فونت جاسازی‌شده نویسه‌های فارسی را کامل ندارد ({detail})",
+        add(HIGH, f"Embedded Font همهٔ نویسه‌های فارسی را ندارد ({detail})",
             "روی دستگاه بدون این فونت، متن تازه با فونت دیگری دیده می‌شود",
             "گزینهٔ Embed only the characters used را خاموش کنید")
 
     headings = _headings(report)
     no_next = [s for s in headings if not s["next"]]
     if no_next:
-        add(HIGH, f"«استایل بعدی» ندارند: {_names(no_next)}",
-            "بعد از Enter، تیتر دوباره تیتر می‌شود",
-            "Style for following paragraph را متن اصلی بگذارید")
+        add(HIGH, f"Next style (Style for following paragraph) ندارند: {_names(no_next)}",
+            "بعد از Enter، Heading دوباره Heading می‌شود",
+            "Style for following paragraph = Body Text")
 
     by_id = {s["id"]: s for s in report["styles"]}
     mismatched = []
@@ -48,14 +48,14 @@ def issues(report):
                    and link["run"].get(k) for k in keys):
                 mismatched.append(link)
     if mismatched:
-        add(HIGH, f"استایل کاراکتریِ پیوندی ناهماهنگ است: {_names(mismatched)}",
-            "اعمال تیتر روی بخشی از سطر، فونت یا رنگ دیگری می‌دهد",
-            "فونت و رنگ را مثل استایل پاراگراف کنید")
+        add(HIGH, f"Linked Character Style ناهماهنگ است: {_names(mismatched)}",
+            "اعمال Heading روی بخشی از سطر، Font یا Color دیگری می‌دهد",
+            "Font و Color را مثل Paragraph Style کنید")
 
     auto = [s for s in report["styles"] if s["auto_update"]]
     if auto:
         add(MEDIUM, f"Automatically update روشن است: {_names(auto)}",
-            "هر قالب‌بندی دستی کل استایل را تغییر می‌دهد", "خاموشش کنید")
+            "هر Direct Formatting کل Style را تغییر می‌دهد", "خاموشش کنید")
 
     looks = {}
     for style in headings:
@@ -65,12 +65,12 @@ def issues(report):
     for same in looks.values():
         if len(same) > 1:
             add(MEDIUM, f"ظاهر یکسان: {_names(same)}",
-                "سلسله‌مراتب دیده نمی‌شود", "اندازه یا وزن را متفاوت کنید")
+                "Heading Hierarchy دیده نمی‌شود", "Font size یا Weight را متفاوت کنید")
 
     loose = [s for s in headings if not s["paragraph"].get("keep_next")]
     if loose:
         add(MEDIUM, f"Keep with next ندارند: {_names(loose)}",
-            "تیتر ممکن است تنها در پایین صفحه بماند", "روشنش کنید")
+            "Heading ممکن است تنها در پایین صفحه بماند", "روشنش کنید")
 
     default = report["defaults"]["run"]
     used = {p["style"] for p in report["content"]["paragraphs"]}
@@ -78,40 +78,40 @@ def issues(report):
              if s["type"] == "paragraph" and s["id"] in used
              and s["run"].get("font_latin") != default.get("font_latin")]
     if mixed:
-        add(MEDIUM, f"فونت لاتین با پیش‌فرض سند فرق دارد: {_names(mixed)}",
-            "متن لاتین ناهماهنگ دیده می‌شود", "فونت لاتین را یکسان کنید")
+        add(MEDIUM, f"Latin Font با Document Defaults فرق دارد: {_names(mixed)}",
+            "متن Latin ناهماهنگ دیده می‌شود", "Latin Font را یکسان کنید")
 
     cs = default.get("font_cs")
     themed = [s for s in report["styles"]
               if s["type"] == "paragraph" and s["run"].get("font_cs_theme")
               and s["run"].get("font_cs") != cs]
     if themed and cs:
-        add(MEDIUM, f"فونت تم دارند: {_names(themed)}",
-            "فارسی در آن‌ها با فونت دیگری دیده می‌شود",
+        add(MEDIUM, f"Theme Font دارند: {_names(themed)}",
+            "متن Complex Script با Font دیگری دیده می‌شود",
             f"Theme Fonts سفارشی با {cs} بسازید")
 
     bidi = report["language"]["bidi"]
     if bidi and bidi != "fa-IR":
-        add(LOW, f"زبان دوسویه `{bidi}` است",
-            "غلط‌گیر و رفتارهای زبانی مناسب فارسی نیست", "`fa-IR`")
+        add(LOW, f"Bidi Language روی `{bidi}` است",
+            "Spell Checker و رفتارهای زبانی مناسب فارسی نیست", "`fa-IR`")
 
     rtl = report["defaults"]["paragraph"].get("rtl")
     for number, section in enumerate(report["sections"], 1):
         if rtl and not section["rtl"]:
-            add(LOW, f"بخش {number} راست‌به‌چپ نیست",
-                "ستون‌ها و عطف چپ‌به‌راست چیده می‌شوند",
+            add(LOW, f"Section {number} راست‌به‌چپ نیست",
+                "Columns و Gutter چپ‌به‌راست چیده می‌شوند",
                 "Section direction = Right-to-left")
         margins = section["margins_mm"]
         for side, edge in (("header", "top"), ("footer", "bottom")):
             if None not in (margins[side], margins[edge]) \
                     and margins[side] >= margins[edge]:
-                add(LOW, f"بخش {number}: فاصلهٔ {side} از حاشیهٔ {edge} کمتر نیست",
+                add(LOW, f"Section {number}: {side} distance از {edge} margin کمتر نیست",
                     "با افزودن آن، متن جابه‌جا می‌شود", "فاصله‌ها را متناسب کنید")
         a4 = (210.0, 297.0)
         size = (section["width_mm"], section["height_mm"])
         if section["paper_code"] == "9" and None not in size and any(
                 abs(x - y) > 1 for x, y in zip(sorted(size), a4)):
-            add(LOW, f"بخش {number}: کد کاغذ A4 با اندازهٔ دیگر ثبت شده",
+            add(LOW, f"Section {number}: Paper code برابر A4 است ولی اندازه فرق دارد",
                 "احتمال کاغذ نادرست در چاپ", "Paper size = Custom")
 
     order = [HIGH, MEDIUM, LOW]
@@ -131,27 +131,27 @@ def checklist(report):
               if s["type"] == "paragraph"}
     embedded = report["embedded_fonts"]
     items = [
-        ("ذخیره به صورت Template", report["is_template"]),
-        ("اندازه و حاشیه‌های صفحه", any(s["width_mm"] for s in sections)),
-        ("فونت و جهت پیش‌فرض", bool(report["defaults"]["run"].get("font_cs"))
+        ("ذخیره به صورت Template (.dotx)", report["is_template"]),
+        ("Page Size و Margins", any(s["width_mm"] for s in sections)),
+        ("Default Font و Right-to-left", bool(report["defaults"]["run"].get("font_cs"))
          and bool(report["defaults"]["paragraph"].get("rtl"))),
-        ("زبان fa-IR", report["language"]["bidi"] == "fa-IR"),
-        ("مشخصات فایل (Title و Keywords)",
+        ("Bidi Language = fa-IR", report["language"]["bidi"] == "fa-IR"),
+        ("Document Properties (Title و Keywords)",
          bool(report["properties"].get("title")
               and report["properties"].get("keywords"))),
-        ("جاسازی کامل فونت", bool(embedded)
+        ("Full Font Embedding", bool(embedded)
          and not report["settings"]["subset_fonts"]),
-        ("تیترهای سطح ۱ تا ۳", {1, 2, 3} <= levels),
-        ("فهرست گلوله‌ای و شماره‌دار", bool(report["numbering"])),
-        ("استایل جدول سفارشی", any(s["type"] == "table" for s in custom)),
+        ("Heading 1 تا 3 (Outline Level)", {1, 2, 3} <= levels),
+        ("Bullets & Numbering", bool(report["numbering"])),
+        ("Custom Table Style", any(s["type"] == "table" for s in custom)),
         ("Caption", has("caption")),
         ("TOC 1 و TOC Heading", has("toc 1") and has("toc heading")),
         ("Footnote Text و Reference",
          has("footnote text") and has("footnote reference")),
         ("Hyperlink", has("hyperlink")),
-        ("سرصفحه یا پاصفحه",
+        ("Header / Footer",
          any(s["headers"] or s["footers"] for s in sections)),
-        ("شمارهٔ صفحه", any("PAGE" in part["fields"] for s in sections
+        ("Page Number", any("PAGE" in part["fields"] for s in sections
                             for part in s["headers"] + s["footers"])),
         ("Content Control", report["content"]["content_controls"] > 0),
     ]

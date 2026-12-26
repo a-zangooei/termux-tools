@@ -87,7 +87,7 @@ class DotxTest(unittest.TestCase):
         self.assertNotIn("پ", missing)
         problems = " ".join(i["problem"] for i in report["issues"])
         for expected in ("Keep with next", "Automatically update", "ar-SA",
-                         "استایل بعدی", "کد کاغذ"):
+                         "Next style", "Paper code"):
             self.assertIn(expected, problems)
         md = (self.root / "t.report.md").read_text("utf-8")
         self.assertIn("تیتر \\| یک", md)

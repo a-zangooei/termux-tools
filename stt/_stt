@@ -1,0 +1,14 @@
+#compdef stt
+
+_arguments -s -S \
+  '(- *)'{-h,--help}'[show help]' \
+  '(-o --output --same-dir)'{-o,--output}'[output directory]:directory:_files -/' \
+  '(-o --output)--same-dir[save beside each input]' \
+  '(-f --format)'{-f,--format}'[output format]:format:(m4a mp3 ogg opus wav flac)' \
+  '(-b --bitrate)'{-b,--bitrate}'[bitrate]:bitrate:(32k 48k 64k 96k 128k)' \
+  '(-s --sample-rate)'{-s,--sample-rate}'[sample rate in Hz]:rate:(16000 22050 24000 44100 48000)' \
+  '--split[cut into parts]:minutes:(5 10 15 30)' \
+  '(-r --recursive)'{-r,--recursive}'[scan directories recursively]' \
+  '--overwrite[replace existing outputs]' \
+  '(-n --dry-run)'{-n,--dry-run}'[only show what would be done]' \
+  '*:input:_files'

@@ -1,0 +1,23 @@
+#compdef md2w
+
+local -a common
+common=(
+  '(- *)'{-h,--help}'[show help]'
+  '(-c --config)'{-c,--config}'[settings file]:file:_files -g "*.json(-.)"'
+  '(-t --template)'{-t,--template}'[reference template]:template:_files -g "*.(dotx|docx)(-.)"'
+)
+
+# "config" and "styles" are only recognised as the first word
+if (( CURRENT > 2 )) && [[ $words[2] == (config|styles) ]]; then
+  shift words
+  (( CURRENT-- ))
+  _arguments -s -S $common
+  return
+fi
+
+_arguments -s -S $common \
+  '(-o --output)'{-o,--output}'[output .docx]:file:_files -g "*.docx(-.)"' \
+  '(-d --dir)'{-d,--dir}'[text direction]:direction:(auto rtl ltr)' \
+  '--toc[add a table of contents]' \
+  '(-f --overwrite)'{-f,--overwrite}'[replace existing outputs]' \
+  '*: :_md2w_inputs'
