@@ -123,6 +123,19 @@ class Md2wordTest(unittest.TestCase):
         self.assertIn("<w:bidi/>", found["بدنه"][1])
         self.assertTrue(re.search(r"<w:rtl/>", found["بدنه"][1]))
 
+    def test_fix_persian(self):
+        source = self.root / "f.md"
+        source.write_text(
+            "عليك ٤٥ و 12 , خوب **است** . آيا `ك , ي` از Word, است?\n\n"
+            "Hello, world? عدد 1,000 و فایل .env\n\n"
+            "> [!ayah]\n> ذلك الكتاب , فيه\n", encoding="utf-8")
+        code, text = self.run_cli(source, "-F")
+        self.assertEqual(code, 0, text)
+        found = self.paragraphs(self.root / "f.docx")
+        self.assertIn("علیک ۴۵ و 12، خوب است. آیا ك , ي از Word، است؟", found)
+        self.assertIn("Hello, world? عدد 1,000 و فایل .env", found)
+        self.assertIn("ذلك الكتاب , فيه", found)
+
     def test_ltr_and_no_silent_overwrite(self):
         source = self.root / "b.md"
         source.write_text("Hello\n", encoding="utf-8")

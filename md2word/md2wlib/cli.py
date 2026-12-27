@@ -34,6 +34,8 @@ def parse_args(argv):
                         help="text direction")
     parser.add_argument("-T", "--toc", action="store_true",
                         help="add a table of contents")
+    parser.add_argument("-F", "--fix", action="store_true",
+                        help="fix Persian letters, digits and punctuation")
     parser.add_argument("-f", "--overwrite", action="store_true",
                         help="replace existing outputs")
     args = parser.parse_args(argv)
@@ -97,7 +99,7 @@ def _convert(args, config):
         else:
             try:
                 warnings = convert.convert(source, target, config, chosen,
-                                           args.toc)
+                                           args.toc, args.fix)
                 if warnings:
                     print(warnings)
                 print(f"[OK] {target}")

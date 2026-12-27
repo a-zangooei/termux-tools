@@ -9,6 +9,7 @@ from . import postprocess, styles
 from .elements import BY_KEY
 
 FILTER = Path(__file__).with_name("filter.lua")
+FIX_FILTER = Path(__file__).with_name("fix.lua")
 READER = "markdown+mark+lists_without_preceding_blankline"
 
 
@@ -32,7 +33,7 @@ def chosen_styles(settings):
     return chosen, missing
 
 
-def convert(source, target, settings, chosen, toc=False):
+def convert(source, target, settings, chosen, toc=False, fix=False):
     target.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".md2w-", dir=target.parent) as tmp:
         raw = Path(tmp) / "raw.docx"
@@ -44,6 +45,8 @@ def convert(source, target, settings, chosen, toc=False):
             args += ["--reference-doc", settings.template]
         if toc:
             args.append("--toc")
+        if fix:  # after filter.lua, which marks the ayah/hadith blocks
+            args += ["--lua-filter", str(FIX_FILTER)]
 
         env = dict(os.environ, MD2W_MAPPED=",".join(chosen))
         result = subprocess.run(args, env=env, stderr=subprocess.PIPE,

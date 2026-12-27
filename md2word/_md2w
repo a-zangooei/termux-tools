@@ -19,5 +19,6 @@ _arguments -s -S $common \
   '(-o --output)'{-o,--output}'[output .docx]:file:_files -g "*.docx(-.)"' \
   '(-d --dir)'{-d,--dir}'[text direction]:direction:(auto rtl ltr)' \
   '(-T --toc)'{-T,--toc}'[add a table of contents]' \
+  '(-F --fix)'{-F,--fix}'[fix Persian text]' \
   '(-f --overwrite)'{-f,--overwrite}'[replace existing outputs]' \
   '*: :_md2w_inputs'
