@@ -34,7 +34,7 @@ def parse_args(argv=None):
     where = parser.add_mutually_exclusive_group()
     where.add_argument("-o", "--output", default=config.DEFAULT_OUTPUT,
                        help="output directory (default: %(default)s)")
-    where.add_argument("--same-dir", action="store_true",
+    where.add_argument("-d", "--same-dir", action="store_true",
                        help="save beside each input, as name_stt.ext")
     parser.add_argument("-f", "--format", choices=config.FORMATS,
                         default=config.DEFAULT_FORMAT,
@@ -45,11 +45,11 @@ def parse_args(argv=None):
     parser.add_argument("-s", "--sample-rate", type=_positive(int),
                         default=config.DEFAULT_SAMPLE_RATE,
                         help="sample rate in Hz (default: %(default)s)")
-    parser.add_argument("--split", type=_positive(float), metavar="MINUTES",
+    parser.add_argument("-p", "--split", type=_positive(float), metavar="MINUTES",
                         help="cut the output into parts of this length")
     parser.add_argument("-r", "--recursive", action="store_true",
                         help="scan directories recursively")
-    parser.add_argument("--overwrite", action="store_true",
+    parser.add_argument("-y", "--overwrite", action="store_true",
                         help="replace existing outputs")
     parser.add_argument("-n", "--dry-run", action="store_true",
                         help="only show what would be done")

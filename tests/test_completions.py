@@ -1,4 +1,4 @@
-"""Every flag shown by --help must be in the tool's Tab completion."""
+"""Flags must have a short form and be in the tool's Tab completion."""
 
 import re
 import subprocess
@@ -21,6 +21,11 @@ class CompletionTest(unittest.TestCase):
             for flag in re.findall(r"(?<![\w-])--[a-z][a-z-]+", help_text):
                 with self.subTest(tool=folder, flag=flag):
                     self.assertIn(flag, text)
+                    short = re.search(
+                        rf"(?<![\w-])(-[A-Za-z])(?: [^\s,]+)?,\s+{flag}(?![\w-])",
+                        help_text)
+                    self.assertIsNotNone(short, "no short form")
+                    self.assertIn(f"{{{short[1]},{flag}}}", text)
 
 
 if __name__ == "__main__":

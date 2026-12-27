@@ -10,7 +10,7 @@
 ```sh
 md2w config -t ~/storage/shared/template.dotx   # انتخاب استایل‌ها (TUI)
 md2w note.md                                    # خروجی: note.docx کنار فایل
-md2w note.md -o out.docx --toc                  # با فهرست مطالب
+md2w note.md -o out.docx --toc                  # با فهرست مطالب (یا -T)
 md2w note.md -f                                 # بازنویسی خروجی قبلی
 md2w styles                                     # فهرست استایل‌های قالب
 ```

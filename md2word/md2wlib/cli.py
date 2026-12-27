@@ -32,7 +32,7 @@ def parse_args(argv):
                         help="output .docx (one input only)")
     parser.add_argument("-d", "--dir", choices=settings.DIRECTIONS,
                         help="text direction")
-    parser.add_argument("--toc", action="store_true",
+    parser.add_argument("-T", "--toc", action="store_true",
                         help="add a table of contents")
     parser.add_argument("-f", "--overwrite", action="store_true",
                         help="replace existing outputs")

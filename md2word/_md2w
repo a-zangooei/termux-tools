@@ -18,6 +18,6 @@ fi
 _arguments -s -S $common \
   '(-o --output)'{-o,--output}'[output .docx]:file:_files -g "*.docx(-.)"' \
   '(-d --dir)'{-d,--dir}'[text direction]:direction:(auto rtl ltr)' \
-  '--toc[add a table of contents]' \
+  '(-T --toc)'{-T,--toc}'[add a table of contents]' \
   '(-f --overwrite)'{-f,--overwrite}'[replace existing outputs]' \
   '*: :_md2w_inputs'
