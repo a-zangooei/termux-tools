@@ -12,7 +12,14 @@ local TITLES = {
   important = "مطلب مهم", example = "مثال", definition = "تعریف",
   question = "پرسش", abstract = "خلاصه", quote = "نقل‌قول",
   ayah = "آیه", hadith = "حدیث", translation = "ترجمه",
+  ["ayah-tr"] = "ترجمه آیه", ["hadith-tr"] = "ترجمه حدیث", arabic = "متن عربی",
 }
+-- quoted texts get a title only when one is written after the marker
+local UNTITLED = {
+  ayah = true, hadith = true, translation = true, arabic = true,
+  ["ayah-tr"] = true, ["hadith-tr"] = true,
+}
+local INLINE = { "ayah", "ayah-tr", "hadith", "hadith-tr", "arabic" }
 local ALIASES = {
   summary = "abstract", tldr = "abstract", hint = "tip", check = "success",
   done = "success", help = "question", faq = "question", caution = "warning",
@@ -118,9 +125,13 @@ local function callouts(quote)
     else
       local name = "md2w callout " .. group.kind
       local title = group.title
-      if #title == 0 then title = pandoc.Inlines({ pandoc.Str(TITLES[group.kind]) }) end
-      if not mapped.callout_title then title = { pandoc.Strong(title) } end
-      out:insert(styled({ pandoc.Para(title) }, "md2w callout title " .. group.kind))
+      if #title == 0 and not UNTITLED[group.kind] then
+        title = pandoc.Inlines({ pandoc.Str(TITLES[group.kind]) })
+      end
+      if #title > 0 then
+        if not mapped.callout_title then title = { pandoc.Strong(title) } end
+        out:insert(styled({ pandoc.Para(title) }, "md2w callout title " .. group.kind))
+      end
       for _, block in ipairs(walk_blocks(group.blocks, name)) do
         if block.t == "Para" or block.t == "Plain" then
           out:insert(styled({ block }, name))
@@ -172,6 +183,12 @@ return {
       if mapped.emph then return char_style("emph", el.content) end
     end,
     Span = function(el)
+      for _, class in ipairs(INLINE) do
+        local key = class:gsub("-", "_")
+        if el.classes:includes(class) and mapped[key] then
+          return char_style((key:gsub("_", " ")), el.content)
+        end
+      end
       if mapped.highlight and el.classes:includes("mark") then
         return char_style("highlight", el.content)
       end

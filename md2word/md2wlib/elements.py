@@ -12,7 +12,11 @@ CALLOUTS = {
     "important": "مطلب مهم", "example": "مثال", "definition": "تعریف",
     "question": "پرسش", "abstract": "خلاصه", "quote": "نقل‌قول",
     "ayah": "آیه", "hadith": "حدیث", "translation": "ترجمه",
+    "ayah-tr": "ترجمه آیه", "hadith-tr": "ترجمه حدیث", "arabic": "متن عربی",
 }
+
+# Classes for inline text, as in [متن]{.ayah}. Keep in sync with filter.lua.
+INLINE = ("ayah", "ayah-tr", "hadith", "hadith-tr", "arabic")
 
 
 @dataclass(frozen=True)
@@ -46,6 +50,8 @@ ELEMENTS = [
     _placeholder("strong", "**Bold**", CHARACTER),
     _placeholder("emph", "*Italic*", CHARACTER),
     _placeholder("highlight", "==Highlight==", CHARACTER),
+    *[_placeholder(name.replace("-", "_"), f"[...]{{.{name}}}", CHARACTER)
+      for name in INLINE],
     Element("link", "[Link](url)", CHARACTER, "hyperlink"),
     Element("table", "Table (table style)", TABLE, "table"),
     _placeholder("table_header", "Table header text", PARAGRAPH),

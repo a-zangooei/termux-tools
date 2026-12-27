@@ -1,5 +1,5 @@
 -- Persian text fixes (md2w -F). Only the output changes, never the .md file.
--- Code, math, URLs and the ayah/hadith blocks are left alone.
+-- Code, math, URLs and Arabic quotations are left alone.
 
 local CHARS = { [0x064A] = 0x06CC, [0x0643] = 0x06A9 }  -- ي -> ی, ك -> ک
 for i = 0, 9 do CHARS[0x0660 + i] = 0x06F0 + i end      -- ٠-٩ -> ۰-۹
@@ -74,6 +74,24 @@ local function fix_texts(texts)
   return texts
 end
 
+-- Arabic quotations: marked by class or by a style name. Their translations
+-- are Persian, so they are fixed like any other text.
+local function is_arabic_quote(el)
+  local names = { el.attributes["custom-style"] or "" }
+  for _, class in ipairs(el.classes) do names[#names + 1] = class end
+  for _, name in ipairs(names) do
+    name = name:lower()
+    local translation = name:find("%-tr$") or name:find(" tr$")
+      or name:find("translation", 1, true) or name:find("ترجمه", 1, true)
+    if not translation then
+      for _, mark in ipairs({ "ayah", "hadith", "arabic", "آیه", "حدیث", "عربی" }) do
+        if name:find(mark, 1, true) then return true end
+      end
+    end
+  end
+  return false
+end
+
 local function is_autolink(link)
   return link.classes:includes("uri") or link.classes:includes("email")
 end
@@ -111,13 +129,18 @@ local function fix_inlines(inlines)
   local skip_links = function(link)
     if is_autolink(link) then return link, false end
   end
-  box:walk({ traverse = "topdown", Link = skip_links,
+  local skip_quotes = function(span)
+    if is_arabic_quote(span) then return span, false end
+  end
+  -- the box itself has no class or style, so it is never skipped
+  box:walk({ traverse = "topdown", Link = skip_links, Span = skip_quotes,
              Str = function(el) texts[#texts + 1] = el.text end })
   fix_texts(texts)
   local n = 0
   box = box:walk({
     traverse = "topdown",
     Link = skip_links,
+    Span = skip_quotes,
     Str = function(el)
       n = n + 1
       el.text = texts[n]
@@ -134,18 +157,10 @@ local function block(el)
   return el, false
 end
 
-local function sacred(div)
-  local style = div.attributes["custom-style"] or ""
-  for _, mark in ipairs({ "ayah", "hadith", "آیه", "حدیث" }) do
-    if style:lower():find(mark, 1, true) then return true end
-  end
-  return false
-end
-
 local filter = {
   traverse = "topdown",
   Div = function(el)
-    if sacred(el) then return el, false end
+    if is_arabic_quote(el) then return el, false end
   end,
   Para = block,
   Plain = block,

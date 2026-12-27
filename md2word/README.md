@@ -39,7 +39,31 @@ md2w styles                                     # فهرست استایل‌ها
 - `,` `;` `?` در متن فارسی ← `،` `؛` `؟`
 - حذف فاصلهٔ پیش از نقطه و ویرگول
 
-فایل Markdown تغییر نمی‌کند. کد، فرمول، نشانی‌ها و کادرهای `ayah` و `hadith` دست‌نخورده می‌مانند.
+فایل Markdown تغییر نمی‌کند. کد، فرمول، نشانی‌ها و متن‌های عربیِ نشانه‌گذاری‌شده (`ayah`، `hadith`، `arabic`؛ کادر یا درون‌خطی) دست‌نخورده می‌مانند.
+
+## آیه، حدیث و متن عربی
+
+```markdown
+> [!ayah]
+> إِنَّ مَعَ الْعُسْرِ يُسْرًا
+
+> [!ayah-tr]
+> بی‌گمان با سختی آسانی است.
+
+در متن: [العِلمُ نورٌ]{.hadith} یعنی [دانش روشنایی است]{.hadith-tr}.
+```
+
+| کادر | درون‌خطی | `-F` |
+|---|---|---|
+| `[!ayah]` | `{.ayah}` | دست نمی‌زند |
+| `[!ayah-tr]` | `{.ayah-tr}` | اصلاح می‌کند |
+| `[!hadith]` | `{.hadith}` | دست نمی‌زند |
+| `[!hadith-tr]` | `{.hadith-tr}` | اصلاح می‌کند |
+| `[!arabic]` | `{.arabic}` | دست نمی‌زند |
+
+استایل هر کدام را در `md2w config` انتخاب کنید. این کادرها (و `translation`) عنوان خودکار ندارند.
+
+برای دادن متن به هوش مصنوعی و گرفتن Markdown سازگار، [AI_GUIDE.md](AI_GUIDE.md) را همراه متن بفرستید.
 
 ## Callout
 
@@ -50,7 +74,7 @@ md2w styles                                     # فهرست استایل‌ها
 > متن هشدار
 ```
 
-انواع: `note` `info` `tip` `idea` `success` `warning` `danger` `important` `example` `definition` `question` `abstract` `quote` `ayah` `hadith` `translation`
+انواع: `note` `info` `tip` `idea` `success` `warning` `danger` `important` `example` `definition` `question` `abstract` `quote` `ayah` `ayah-tr` `hadith` `hadith-tr` `arabic` `translation`
 
 - برای هر نوع می‌توانید استایل جدا بگذارید. نوع بدون استایل، استایل نقل‌قول می‌گیرد.
 - `Callout title` استایل عنوان کادرها است. بدون آن، عنوان پررنگ و با استایل همان کادر است.

@@ -12,7 +12,7 @@ from xml.dom import minidom
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from md2wlib import cli, settings, styles  # noqa: E402
+from md2wlib import cli, elements, settings, styles  # noqa: E402
 
 CUSTOM = {  # key: (id, name, type)
     "h2": ("a1", "Heading main 2", "paragraph"),
@@ -135,6 +135,34 @@ class Md2wordTest(unittest.TestCase):
         self.assertIn("علیک ۴۵ و 12، خوب است. آیا ك , ي از Word، است؟", found)
         self.assertIn("Hello, world? عدد 1,000 و فایل .env", found)
         self.assertIn("ذلك الكتاب , فيه", found)
+
+    def test_arabic_quotes_and_translations(self):
+        saved = settings.load(self.config)
+        saved.styles["ayah"] = {"id": "a6", "name": "My Strong"}
+        settings.save(saved, self.config)
+        source = self.root / "q.md"
+        source.write_text(
+            "آيه [ذلك ٤ , فيه]{.ayah} و [قال , كذا]{.hadith} و "
+            "[متن , عربي]{.arabic} يعني [يك , دو]{.ayah-tr} .\n\n"
+            "> [!hadith]\n> قال , ذلك\n\n"
+            "> [!hadith-tr]\n> گفت , كه\n", encoding="utf-8")
+        code, text = self.run_cli(source, "-F")
+        self.assertEqual(code, 0, text)
+        found = self.paragraphs(self.root / "q.docx")
+        line = "آیه ذلك ٤ , فيه و قال , كذا و متن , عربي یعنی یک، دو."
+        self.assertIn(line, found)
+        self.assertIn('w:rStyle w:val="a6"', found[line][1])
+        self.assertIn("قال , ذلك", found)
+        self.assertIn("گفت، که", found)
+        self.assertNotIn("حدیث", found)  # no automatic title
+
+    def test_ai_guide_lists_every_marker(self):
+        guide = (Path(__file__).resolve().parents[1]
+                 / "AI_GUIDE.md").read_text(encoding="utf-8")
+        for kind in elements.CALLOUTS:
+            self.assertIn(f"[!{kind}]", guide)
+        for name in elements.INLINE:
+            self.assertIn(f"{{.{name}}}", guide)
 
     def test_ltr_and_no_silent_overwrite(self):
         source = self.root / "b.md"
