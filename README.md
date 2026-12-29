@@ -7,6 +7,7 @@
 | [stt](stt/) | `stt` | آماده‌سازی فایل صوتی/ویدئویی برای مدل‌های STT |
 | [md2word](md2word/) | `md2w` | تبدیل Markdown به Word با استایل‌های قالب |
 | [dotx-report](dotx-report/) | `dotx` | گزارش Markdown و JSON از قالب Word |
+| [sla-info](sla-info/) | `slainfo` | گزارش Markdown و JSON از سند Scribus |
 
 ## نصب
 

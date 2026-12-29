@@ -8,7 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = [("stt", "stt_prepare.py", "_stt"), ("md2word", "md2word.py", "_md2w"),
-         ("dotx-report", "dotx_report.py", "_dotx")]
+         ("dotx-report", "dotx_report.py", "_dotx"),
+         ("sla-info", "sla_info.py", "_slainfo")]
 
 
 class CompletionTest(unittest.TestCase):
