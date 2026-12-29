@@ -18,7 +18,7 @@ RENDER = {
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        prog="dotx", description="Report on a Word template (.dotx/.docx)")
+        prog="i.dotx", description="Report on a Word template (.dotx/.docx)")
     parser.add_argument("templates", nargs="+", type=Path)
     parser.add_argument("-o", "--output", type=Path,
                         help="folder for reports (default: beside the input)")

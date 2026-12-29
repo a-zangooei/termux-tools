@@ -1,4 +1,4 @@
-# dotx
+# i.dotx
 
 از یک قالب Word (`.dotx` یا `.docx`) دو گزارش می‌سازد:
 
@@ -10,12 +10,12 @@
 ## استفاده
 
 ```sh
-dotx template.dotx                 # هر دو گزارش، کنار فایل
-dotx template.dotx -o reports/     # در پوشهٔ دیگر
-dotx template.dotx -f md           # فقط Markdown (یا json)
-dotx template.dotx -c md           # ساخت فایل‌ها + کپی گزارش Markdown
-dotx template.dotx -c json         # کپی JSON
-dotx template.dotx -p md           # فقط چاپ، بدون ساخت فایل
+i.dotx template.dotx                 # هر دو گزارش، کنار فایل
+i.dotx template.dotx -o reports/     # در پوشهٔ دیگر
+i.dotx template.dotx -f md           # فقط Markdown (یا json)
+i.dotx template.dotx -c md           # ساخت فایل‌ها + کپی گزارش Markdown
+i.dotx template.dotx -c json         # کپی JSON
+i.dotx template.dotx -p md           # فقط چاپ، بدون ساخت فایل
 ```
 
 برای کپی در کلیپ‌بورد: `pkg install termux-api` و نصب برنامهٔ **Termux:API** (از همان منبعی که Termux را نصب کرده‌اید).
@@ -29,4 +29,4 @@ dotx template.dotx -p md           # فقط چاپ، بدون ساخت فایل
 JSON کامل‌تر است (همهٔ استایل‌ها و همهٔ پاراگراف‌ها). ایرادها و چک‌لیست تشخیص خودکارند
 و جای بازبینی در Word را نمی‌گیرند.
 
-تست: `python -m unittest discover -s tests` (داخل پوشهٔ `dotx-report`)
+تست: `python -m unittest discover -s tests` (داخل پوشهٔ `i.dotx`)

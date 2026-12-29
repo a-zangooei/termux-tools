@@ -34,7 +34,13 @@ def paragraphs(owner):
         local.clear()
 
     for node in nodes:
-        if node.tag == "ITEXT":
+        if node.tag == "ITEXT" and node.get("COBJ") is not None:
+            text.append(f"[inline object {node.get('COBJ')}]")
+        elif node.tag == "ITEXT" and node.get("Unicode"):
+            text.append(_readable(chr(int(node.get("Unicode")))))
+        elif node.tag == "MARK":
+            text.append(f"[mark: {node.get('label', '')}]")
+        elif node.tag == "ITEXT":
             # old files keep paragraph breaks and tabs inside the text
             chunks = node.get("CH", "").replace(
                 chr(CONTROL + 13), chr(CONTROL + 5)).split(chr(CONTROL + 5))

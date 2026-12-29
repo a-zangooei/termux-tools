@@ -23,6 +23,28 @@ def _margins(m):
     return f"{m['top']:g} / {m['bottom']:g} / {m['left']:g} / {m['right']:g}"
 
 
+TRAITS = ("fill", "fill_shade", "fill_transparency", "line_color",
+          "line_width_pt", "line_style", "text_flow", "table_style",
+          "merged_areas")
+FLAGS = ("locked", "size_locked", "non_printing", "flipped_horizontal",
+         "flipped_vertical", "soft_shadow")
+
+
+def _traits(item):
+    notes = [f"{key}={item[key]:g}" if isinstance(item[key], float)
+             else f"{key}={item[key]}" for key in TRAITS if item.get(key)]
+    notes += [key for key in FLAGS if item.get(key)]
+    if item.get("columns", 1) > 1 and item["type"] == "text":
+        notes.append(f"{item['columns']} columns, gap {item['column_gap_mm']:g}mm")
+    if item.get("vertical_align", "Top") != "Top":
+        notes.append(f"Vertical align {item['vertical_align']}")
+    link = item.get("annotation")
+    if link is not None:
+        notes.append("Annotation: " + (link.get("url") or link.get("action")
+                                       or f"page index {link.get('target_page_index', '?')}"))
+    return notes
+
+
 def _objects(objects, depth=0):
     rows = []
     for item in objects:
@@ -38,6 +60,7 @@ def _objects(objects, depth=0):
             note.append("Linked frame")
         if item["rotation"]:
             note.append(f"Rotation {item['rotation']:g}°")
+        note += _traits(item)
         rows.append([("↳ " * depth) + (item["name"] or "—"), item["type"],
                      item["x_mm"], item["y_mm"], item["width_mm"],
                      item["height_mm"], item["layer"], ", ".join(note)])
@@ -53,6 +76,7 @@ def _content(report):
     places += [(f"Master Page {p['name']}", p["objects"])
                for p in report["master_pages"]]
     places.append(("Pasteboard", report["pasteboard"]))
+    places.append(("Inline", report["inline_objects"]))
     names = {item["id"]: item["name"] for _, objects in places
              for item in walk(objects)}
     by_id = {item["id"]: item for _, objects in places
@@ -116,6 +140,9 @@ def render(report):
     if report["pasteboard"]:
         section("Pasteboard", _table(header, _objects(report["pasteboard"])))
 
+    if report["inline_objects"]:
+        section("Inline Objects", _table(header, _objects(report["inline_objects"])))
+
     if report["text_included"]:
         section("متن (Content)", "\n".join(_content(report)).strip() or "ندارد.")
 
@@ -132,6 +159,39 @@ def render(report):
         ["Name", "Parent", "Font", "Size", "Color"],
         [[s["name"], s["parent"], s["font"], s["size_pt"], s["color"]]
          for s in report["character_styles"]]))
+    extras = [[s["name"], ", ".join(
+        f"{k}={s[k]}" for k in ("drop_cap_lines", "bullet", "numbering",
+                                "keep_together", "keep_with_next",
+                                "tab_stops_mm") if k in s)]
+        for s in report["paragraph_styles"]]
+    extras = [row for row in extras if row[1]]
+    if extras:
+        section("Paragraph Effects & Tabs", _table(["Style", "Options"], extras))
+    for key, title in (("table_styles", "Table Styles"),
+                       ("cell_styles", "Cell Styles"),
+                       ("line_styles", "Line Styles"),
+                       ("gradients", "Gradients"), ("patterns", "Patterns")):
+        if report[key]:
+            section(title, "، ".join(report[key]))
+    guides = [[p["number"], p.get("vertical_guides_mm"),
+               p.get("horizontal_guides_mm")] for p in report["pages"]
+              if "vertical_guides_mm" in p or "horizontal_guides_mm" in p]
+    if guides:
+        section("Guides (mm)", _table(["Page", "Vertical", "Horizontal"], guides))
+    if report["bookmarks"]:
+        section("Bookmarks", _table(["Title", "Object ID"], [
+            [b["title"], b["object_id"]] for b in report["bookmarks"]]))
+    if report["sections"]:
+        section("Sections (Page numbering)", _table(
+            ["Name", "From", "To", "Type", "Start"],
+            [[x.get("Name"), x.get("From"), x.get("To"), x.get("Type"),
+              x.get("Start")] for x in report["sections"]]))
+    if report["notes"]:
+        section("Footnotes & Endnotes", _table(["Mark", "Style", "Text"], [
+            [n["mark"], n["style"], n.get("text")] for n in report["notes"]]))
+    if report["pdf_export"]:
+        section("PDF Export Settings", _table(
+            ["Setting", "Value"], list(map(list, report["pdf_export"].items()))))
     section("Fonts", "، ".join(report["fonts"]) or "ندارد.")
     section("Colors", _table(
         ["Name", "Space", "Values", "Spot"],

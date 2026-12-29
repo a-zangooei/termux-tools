@@ -18,7 +18,7 @@ RENDER = {
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        prog="slainfo", description="Report on a Scribus document (.sla)")
+        prog="i.sla", description="Report on a Scribus document (.sla)")
     parser.add_argument("documents", nargs="+", type=Path)
     parser.add_argument("-o", "--output", type=Path,
                         help="folder for reports (default: beside the input)")
@@ -31,6 +31,8 @@ def main(argv=None):
                         help="only print this report; write no files")
     parser.add_argument("-n", "--no-text", action="store_true",
                         help="leave the text content out of the report")
+    parser.add_argument("-r", "--raw", action="store_true",
+                        help="add every raw attribute to the JSON report")
     args = parser.parse_args(argv)
     if args.copy and len(args.documents) > 1:
         parser.error("-c works with a single document")
@@ -38,7 +40,7 @@ def main(argv=None):
     failed = 0
     for path in args.documents:
         try:
-            report = extract(path, not args.no_text)
+            report = extract(path, not args.no_text, args.raw)
             if args.show:
                 sys.stdout.write(RENDER[args.show](report))
                 continue

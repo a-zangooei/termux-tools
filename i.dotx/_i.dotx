@@ -1,4 +1,4 @@
-#compdef dotx
+#compdef i.dotx
 
 _arguments -s -S \
   '(- *)'{-h,--help}'[show help]' \

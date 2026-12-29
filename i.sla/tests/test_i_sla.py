@@ -11,7 +11,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-from slalib import cli  # noqa: E402
+from i_sla import cli  # noqa: E402
 
 
 class SlaTest(unittest.TestCase):
@@ -79,6 +79,37 @@ class SlaTest(unittest.TestCase):
         frame = json.loads(text)["pages"][0]["objects"][0]
         self.assertEqual([p["text"] for p in frame["paragraphs"]],
                          ["one", "two\tx"])
+
+    def test_extended_features(self):
+        new = self.root / "x.sla"
+        new.write_text(
+            '<SCRIBUSUTF8NEW Version="1.6.1"><DOCUMENT PAGEWIDTH="200" '
+            'PAGEHEIGHT="200"><PDF Version="15" Resolution="300"/>'
+            '<Bookmarks/><Bookmark Title="فصل" Element="7"/>'
+            '<Notes><Note Master="n1" NStyle="Foot" Text="&lt;a>&lt;ITEXT '
+            'CH=&quot;پانویس&quot;/>&lt;/a>"/></Notes>'
+            '<PAGE NUM="0" VerticalGuides="72 " HorizontalGuides=""/>'
+            '<PAGEOBJECT PTYPE="4" OwnPage="0" ItemID="7" ANNAME="t" LOCK="1" '
+            'PCOLOR="Red" ANNOTATION="1" ANEXTERN="https://example.com">'
+            '<StoryText><ITEXT CH="متن"/><MARK label="n1" type="3"/>'
+            '<ITEXT Unicode="65532" COBJ="5"/><trail/></StoryText>'
+            '</PAGEOBJECT></DOCUMENT></SCRIBUSUTF8NEW>', encoding="utf-8")
+        code, text = self.run_cli(new, "-p", "json", "-r")
+        self.assertEqual(code, 0, text)
+        report = json.loads(text)
+        frame = report["pages"][0]["objects"][0]
+        self.assertEqual(frame["paragraphs"][0]["text"],
+                         "متن[mark: n1][inline object 5]")
+        self.assertEqual(frame["annotation"]["url"], "https://example.com")
+        self.assertTrue(frame["locked"])
+        self.assertEqual(frame["raw"]["PCOLOR"], "Red")
+        self.assertEqual(report["notes"][0]["text"], "پانویس")
+        self.assertEqual(report["bookmarks"][0]["title"], "فصل")
+        self.assertEqual(report["pages"][0]["vertical_guides_mm"], [25.4])
+        self.assertEqual(report["pdf_export"]["Version"], "15")
+        code, md = self.run_cli(new, "-p", "md")
+        for expected in ("Footnotes", "Bookmarks", "Annotation: https://", "locked"):
+            self.assertIn(expected, md)
 
     def test_bad_file(self):
         bad = self.root / "bad.sla"
