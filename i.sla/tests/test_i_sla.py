@@ -111,6 +111,23 @@ class SlaTest(unittest.TestCase):
         for expected in ("Footnotes", "Bookmarks", "Annotation: https://", "locked"):
             self.assertIn(expected, md)
 
+    def test_single_paragraph_formatting_from_trail(self):
+        new = self.root / "t.sla"
+        new.write_text(
+            '<SCRIBUSUTF8NEW><DOCUMENT PAGEWIDTH="200" PAGEHEIGHT="200">'
+            '<PAGE NUM="0"/><PAGEOBJECT PTYPE="4" OwnPage="0"><StoryText>'
+            '<DefaultStyle/><ITEXT FONT="Vazirmatn Bold" FONTSIZE="14" '
+            'CH="عنوان"/><trail ALIGN="1" DIRECTION="1"/></StoryText>'
+            '</PAGEOBJECT></DOCUMENT></SCRIBUSUTF8NEW>', encoding="utf-8")
+        code, text = self.run_cli(new, "-p", "json")
+        self.assertEqual(code, 0, text)
+        frame = json.loads(text)["pages"][0]["objects"][0]
+        self.assertEqual(frame["paragraphs"][0]["paragraph_formatting"],
+                         {"alignment": "Center", "direction": "RTL"})
+        md = self.run_cli(new, "-p", "md")[1]
+        self.assertIn("alignment=Center, direction=RTL", md)
+        self.assertIn("font=Vazirmatn Bold, size=14", md)
+
     def test_bad_file(self):
         bad = self.root / "bad.sla"
         bad.write_text("<x/>")

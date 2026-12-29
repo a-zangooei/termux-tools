@@ -25,7 +25,7 @@ def _margins(m):
 
 TRAITS = ("fill", "fill_shade", "fill_transparency", "line_color",
           "line_width_pt", "line_style", "text_flow", "table_style",
-          "merged_areas")
+          "merged_areas", "shape", "corner_radius_mm")
 FLAGS = ("locked", "size_locked", "non_printing", "flipped_horizontal",
          "flipped_vertical", "soft_shadow")
 
@@ -52,10 +52,18 @@ def _objects(objects, depth=0):
         if item.get("image"):
             image = item["image"]
             note.append(image["file"] or "empty")
+            note.append(f"Scaling: {image['scaling']}"
+                        + (", keep proportions" if image["keep_proportions"]
+                           else ""))
+            if any(image["offset_mm"]):
+                note.append("Offset {:g}, {:g}mm".format(*image["offset_mm"]))
             if image["effective_ppi"]:
                 note.append(f"{image['effective_ppi']} ppi")
         if item["type"] == "table":
             note.append(f"{item['rows']}×{item['columns']}")
+        if any(item.get("text_distances_mm", {}).values()):
+            note.append("Text distances (T/B/L/R) "
+                        + _margins(item["text_distances_mm"]) + "mm")
         if "next_id" in item or "previous_id" in item:
             note.append("Linked frame")
         if item["rotation"]:
@@ -66,6 +74,20 @@ def _objects(objects, depth=0):
                      item["height_mm"], item["layer"], ", ".join(note)])
         rows += _objects(item.get("children", []), depth + 1)
     return rows
+
+
+def _paragraph(p):
+    """The text, then whatever was formatted directly on it."""
+    lines = [f"`[{p['style'] or 'Default'}]` {p['text']}"]
+    own = p["paragraph_formatting"]
+    if own:
+        lines.append("- Paragraph: " + ", ".join(
+            f"{k}={_cell(v)}" for k, v in own.items()))
+    for run in p["local_formatting"]:
+        extra = ", ".join(f"{k}={v}" for k, v in run.items() if k != "text")
+        label = "همهٔ متن" if run["text"] == p["text"] else f"«{run['text']}»"
+        lines.append(f"- {label}: {extra}")
+    return lines + [""] if len(lines) == 1 else [lines[0], "", *lines[1:], ""]
 
 
 def _content(report):
@@ -94,7 +116,7 @@ def _content(report):
                     following = by_id[following].get("next_id")
                 out += [f"### {label}: {' → '.join(chain)}", ""]
                 for p in item["paragraphs"]:
-                    out += [f"`[{p['style'] or 'Default'}]` {p['text']}", ""]
+                    out += _paragraph(p)
             elif item.get("cells") is not None:
                 grid = [[""] * item["columns"] for _ in range(item["rows"])]
                 for cell in item["cells"]:
@@ -122,13 +144,21 @@ def render(report):
             ["Facing Pages", setup["facing_pages"]],
             ["First Page Number", setup["first_page_number"]],
             ["Default Font", f"{setup['default_font']}, {setup['default_font_size_pt']:g}pt"],
+            ["Language", setup["language"]],
+            ["Auto Line Spacing", f"{setup['auto_line_spacing_percent']:g}%"],
+            ["Baseline Grid / Offset (pt)", f"{setup['baseline_grid_pt']:g} / {setup['baseline_offset_pt']:g}"],
             *[[k.title(), v] for k, v in report["properties"].items()]]
     section("مشخصات (Document Setup)", _table(["Setting", "Value"], rows))
     section("لایه‌ها (Layers)", _table(
-        ["Name", "Visible", "Printable"],
-        [[x["name"], x["visible"], x["printable"]] for x in report["layers"]]))
+        ["Name", "Visible", "Printable", "Locked", "Text Flow", "Outline",
+         "Opacity", "Color"],
+        [[x["name"], x["visible"], x["printable"], x["locked"],
+          x["text_flow_around"], x["outline_mode"], x["opacity"], x["color"]]
+         for x in report["layers"]]))
 
     header = ["Name", "Type", "X", "Y", "W", "H", "Layer", "Notes"]
+    out += ["ترتیب ردیف‌های هر جدول همان ترتیب اشیا در فایل است "
+            "(روی هم قرار گرفتن در هر Layer، از زیر به رو).", ""]
     for title, pages, label in (
             ("Master Pages", report["master_pages"], lambda p: p["name"]),
             ("صفحه‌ها (Pages)", report["pages"],
@@ -191,7 +221,10 @@ def render(report):
             [n["mark"], n["style"], n.get("text")] for n in report["notes"]]))
     if report["pdf_export"]:
         section("PDF Export Settings", _table(
-            ["Setting", "Value"], list(map(list, report["pdf_export"].items()))))
+            ["Setting", "Value"],
+            [[k, {"13": "PDF 1.3", "14": "PDF 1.4", "15": "PDF 1.5",
+                  "16": "PDF 1.6"}.get(v, v) if k == "Version" else v]
+             for k, v in report["pdf_export"].items()]))
     section("Fonts", "، ".join(report["fonts"]) or "ندارد.")
     section("Colors", _table(
         ["Name", "Space", "Values", "Spot"],

@@ -10,9 +10,9 @@ TYPES = {"2": "image", "4": "text", "5": "line", "6": "shape",
          "7": "polyline", "8": "text_on_path", "9": "latex",
          "11": "symbol", "12": "group", "13": "regular_polygon", "14": "arc",
          "15": "spiral", "16": "table"}
-ALIGN = {"0": "Left", "1": "Center", "2": "Right", "3": "Justified",
-         "4": "Forced Justified"}
-LINE_MODE = {"0": "Fixed", "1": "Automatic", "2": "Baseline Grid"}
+from .story import ALIGN, LINE_MODE
+SHAPES = {"0": "Rectangle", "1": "Ellipse", "2": "Rounded Rectangle",
+          "3": "Free Shape"}
 UNITS = {"0": "pt", "1": "mm", "2": "in", "3": "pica", "4": "cm",
          "5": "cicero"}
 
@@ -84,7 +84,10 @@ def _document_extras(document, raw):
         "pdf_export": None if pdf is None else {
             k: pdf.get(k) for k in
             ("Version", "Resolution", "PicRes", "Compress", "Quality",
-             "Bookmarks", "Grayscale", "RGBMode", "UseProfiles")
+             "Bookmarks", "Grayscale", "RGBMode", "UseProfiles",
+             "FontEmbedding", "EmbedPDF", "useDocBleeds", "BTop", "BBottom",
+             "BLeft", "BRight", "cropMarks", "bleedMarks",
+             "registrationMarks", "colorMarks", "docInfoMarks")
             if pdf.get(k) is not None},
     }
     if raw:
@@ -225,6 +228,7 @@ def _object(node, origin, base_dir, pages_layers, raw=False):
              ("top", "TEXTRA"), ("bottom", "BEXTRA"))}
         item["vertical_align"] = V_ALIGN.get(node.get("VAlign"), "Top")
     elif kind == "image":
+        free = node.get("SCALETYPE") != "0"
         name = node.get("PFILE", "")
         scale_x = number(node, "LOCALSCX", 1.0)
         scale_y = number(node, "LOCALSCY", scale_x)
@@ -234,6 +238,10 @@ def _object(node, origin, base_dir, pages_layers, raw=False):
             "found": embedded or bool(name) and (base_dir / name).is_file(),
             "effective_ppi": round(72 / scale_x) if name and scale_x else None,
             "distorted": bool(name) and abs(scale_x - scale_y) > 0.001,
+            "scaling": "Free" if free else "Auto fit to frame",
+            "keep_proportions": None if free else node.get("RATIO") == "1",
+            "offset_mm": [mm(number(node, "LOCALX") * scale_x),
+                          mm(number(node, "LOCALY") * scale_y)],
         }
     elif kind == "table":
         item["rows"] = int(number(node, "Rows"))
@@ -246,6 +254,10 @@ def _object(node, origin, base_dir, pages_layers, raw=False):
             {"row": int(number(c, "Row")), "column": int(number(c, "Column")),
              "text": "\n".join(p["text"] for p in story.paragraphs(c))}
             for c in node.findall("TableData/Cell")]
+    if kind == "shape":
+        item["shape"] = SHAPES.get(node.get("FRTYPE", "0"))
+        if number(node, "RADRECT"):
+            item["corner_radius_mm"] = mm(number(node, "RADRECT"))
     children = node.findall("PAGEOBJECT")
     if children:
         item["children"] = [_object(c, origin, base_dir, pages_layers, raw)
@@ -274,7 +286,12 @@ def extract(path, with_text=True, raw=False):
     layers = [{"id": n.get("NUMMER"), "name": n.get("NAME"),
                "visible": n.get("SICHTBAR") == "1",
                "printable": n.get("DRUCKEN") == "1",
-               "level": int(number(n, "LEVEL"))}
+               "level": int(number(n, "LEVEL")),
+               "locked": n.get("EDIT") == "0",
+               "text_flow_around": n.get("FLOW") == "1",
+               "outline_mode": n.get("OUTL") == "1",
+               "opacity": number(n, "TRANS", 1.0),
+               "color": n.get("LAYERC")}
               for n in document.findall("LAYERS")]
     layer_names = {layer["id"]: layer["name"] for layer in layers}
 
@@ -334,6 +351,10 @@ def extract(path, with_text=True, raw=False):
                          for s in ("Top", "Bottom", "Left", "Right")},
             "default_font": document.get("DFONT"),
             "default_font_size_pt": number(document, "DSIZE"),
+            "language": document.get("LANGUAGE"),
+            "auto_line_spacing_percent": number(document, "AUTOL"),
+            "baseline_grid_pt": number(document, "BASEGRID"),
+            "baseline_offset_pt": number(document, "BASEO"),
         },
         "layers": layers,
         "master_pages": masters,
